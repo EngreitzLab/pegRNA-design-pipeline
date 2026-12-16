@@ -38,7 +38,7 @@ skew:
   only: true
 
   fastq_dir: data/fastq
-  mapping_fasta: results/05_CombinePools/pool.mapping.fa
+  mapping_fasta: results/05_CombinePools/pool.fa
 
   design: results/05_CombinePools/pool.design.txt
   id_column: OligoID
@@ -61,7 +61,7 @@ if your files are not named `_R1_`/`_R2_`.
 
 **Mapping FASTA.** The full ordered oligo sequences, one record per oligo, the
 record name matching the `OligoID` in the design table. Stage 05 writes this as
-`results/05_CombinePools/pool.mapping.fa`.
+`results/05_CombinePools/pool.fa`.
 
 **Design table.** The stage-05 design table, which supplies the complete list
 of intended oligos and their subpool assignments. See the two sections below —

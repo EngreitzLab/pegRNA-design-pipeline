@@ -89,7 +89,7 @@ if FASTQ_SAMPLES and not MAPPING_FA:
     raise WorkflowError(
         "Stage 06: skew.fastq_dir is set, so reads must be aligned to the "
         "pegRNA design -- set skew.mapping_fasta to the FASTA of the ordered "
-        "oligos (stage 05 writes <pool>.mapping.fa).")
+        "oligos (stage 05 writes <pool>.fa).")
 
 _BT2_INDEX = os.path.join(OUT6, "index", "oligos")
 _BT2_SUFFIXES = (".1.bt2", ".2.bt2", ".3.bt2", ".4.bt2", ".rev.1.bt2", ".rev.2.bt2")

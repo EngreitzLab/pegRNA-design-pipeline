@@ -184,10 +184,10 @@ skew:
 
   ## FASTA of the full ordered oligos. This is the alignment reference, so each
   ## read is assigned to the pegRNA it came from. Stage 05 writes one as
-  ## results/05_CombinePools/pool.mapping.fa; a pool ordered before this
+  ## results/05_CombinePools/pool.fa; a pool ordered before this
   ## pipeline existed can point at its own.
   mapping_fasta: null
-  # mapping_fasta: results/05_CombinePools/pool.mapping.fa
+  # mapping_fasta: results/05_CombinePools/pool.fa
 
   ## Read trimming (fastp). Reads must be cut back to the variable region: an
   ## untrimmed read runs on into constant vector sequence, which lets the

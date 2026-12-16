@@ -205,6 +205,8 @@ Everything lands under `results_dir`, one directory per stage:
                                                stage 06 needs after sequencing
                     pool.full.txt              every column, for the record
                     pool.subpools.txt          one line per subpool
+                    pool.fa                    the oligos as FASTA; stage 06
+                                               aligns reads against this
 06_PoolSkew/        pool.skew.tsv         post-sequencing QC (see docs/pool_skew.md)
                     counts/<sample>.count.txt  reads per oligo
                     aligned/, trimmed/         BAMs and fastp reports

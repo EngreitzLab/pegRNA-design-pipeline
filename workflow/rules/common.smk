@@ -71,7 +71,7 @@ def validate_skew_config(config):
                 "skew.fastq_dir is set, so the reads must be aligned to the "
                 "pegRNA design, but skew.mapping_fasta is not set.\n"
                 "Point it at the FASTA of the ordered oligos -- stage 05 writes "
-                "one as <pool>.mapping.fa.")
+                "one as <pool>.fa.")
         _check_file(mapping, "Skew mapping FASTA")
 
     for path in list(bams) + list(counts):
