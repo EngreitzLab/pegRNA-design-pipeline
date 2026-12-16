@@ -1,0 +1,47 @@
+# Pipeline outputs
+results/
+logs/
+.snakemake/
+
+# Reference data: downloaded by scripts/download_references.sh, never committed
+reference/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# R
+.Rhistory
+*.RData
+
+# Editors / OS
+.DS_Store
+._*
+*~
+*.swp
+.ipynb_checkpoints/
+
+# Conda
+.conda/
+env/
+
+# Do not commit generated genome indices
+*.fa
+*.fa.gz
+*.fai
+*.bit
+*.bam
+*.bam.sorted
+*.bai
+
+# ...but the small committed test fixtures must survive the rules above
+!tests/data/**
+
+# Run directories: results_dir can be set to anything
+results_*/
+
+# Site-specific job scripts. The end-to-end validation runs on the Engreitz Lab
+# Sherlock allocation and hardcodes lab paths and partitions, so it is kept
+# locally rather than published. tests/run_regression.sh is the portable check.
+*.sbatch

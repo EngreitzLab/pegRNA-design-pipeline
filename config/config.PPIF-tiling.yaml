@@ -1,0 +1,113 @@
+###############################################################################
+## Worked example: the PPIF tiling design from the variant-EFFECTS screen.
+##
+## These are the exact stage-03 parameters used for the published January 2021
+## design, including --vector pegRNAsgOptiGibsonOrigScaffold. Running stage 03
+## with this config reproduces the published pegRNAs byte-for-byte
+## (see tests/run_regression.sh).
+##
+## Reference paths assume you have run:
+##     ./scripts/download_references.sh hg19 --test-chr10
+## and that the off-target bitfile has been placed as noted in the README.
+##
+##     snakemake --configfile config/config.PPIF-tiling.yaml -n
+###############################################################################
+
+genome_build: hg19
+results_dir: results_ppif
+
+references:
+  ## chr10 only: every PPIF region is on chr10, and the designer reads just the
+  ## chromosomes named in `regions` below. Fetch with
+  ##     ./scripts/download_references.sh hg19 --test-chr10
+  ## Point these at male.hg19.fa / hg19.chrom.sizes to design outside chr10.
+  genome_fasta: reference/hg19/chr10.fa
+  genome_sizes: reference/hg19/hg19.chrom.sizes
+  off_target_bits: reference/hg19/hg19.CRISPR.bit
+  predesigned_guides: {}
+
+## The PPIF promoter tile, amplicon +500 bp. This is the paper's worked
+## example; the 2021 pool also held a PPIF enhancer and a negative-control
+## tile, which are not reproduced here.
+regions: tests/data/PPIF_tiling/PPIF.guideRegions.bed
+
+stage02:
+  ## The jar loads the FASTA into the JVM heap before doing anything, so this
+  ## must exceed the size of the FASTA you point it at, plus room for the
+  ## ~1.4 GB off-target bitfile. Measured peak RSS for this chr10 design is
+  ## 4.3 GB, so 8g has headroom. The full hg19 needs 32g (6g OOMs on it).
+  ## Note that snakemake starts one JVM per `--cores`: total memory is
+  ## java_memory x cores.
+  java_memory: "8g"
+  ## Guides per scoring chunk; chunks are scored in parallel. This design has
+  ## 208 spacers, so 500 put them all in one chunk and `--cores` bought
+  ## nothing -- a single core scanning the whole bitfile took 1h38m. At 50
+  ## the work splits five ways.
+  split_guides: 50
+  min_specificity_score: 50
+  exclude_polyT: true
+
+## 132 edits: 5 bp tiles, each replaced by 3 of 12 fixed substitutions.
+## Committed as a fixture because CreateVariantTable.py is unseeded and this
+## table cannot be regenerated.
+edits: tests/data/PPIF_tiling/PPIF.tile5.edits.txt
+
+## Parameters shared by all three designs below.
+pegrna:
+  vector: pegRNAsgOptiGibsonOrigScaffold
+  vector_designs: resources/CloningDesigns.txt
+  minPbsLength: 11
+  maxPbsLength: 11
+  minPbsGcContent: 30
+  minRTPastEdit: 10
+  maxRTPastEdit: 10
+  maxRTTemplateLength: 30
+  minRTGcContent: 30
+  maxUUcount: 4
+  minPE3NickDistance: 50
+  maxPE3NickDistance: 0
+  splitOutputByRegion: true
+  ignoreRegions: true
+
+  ## The published pool did NOT come from a single stage-03 run. It selected
+  ## from three, in this priority order. On this promoter design RT30 alone
+  ## reaches 120 of the 132 edits; the longer and then lenient passes rescue
+  ## the remaining 12, for full coverage. Listed as in the 2021 log.sh.
+  designs:
+    - name: RT30                 # strict guides, 30 nt RT
+    - name: RT50                 # strict guides, 50 nt RT
+      maxRTTemplateLength: 50
+    - name: RT50Lenient          # last resort: unscored guides, relaxed GC/UU
+      maxRTTemplateLength: 50
+      minPbsGcContent: 20
+      minRTGcContent: 20
+      maxUUcount: 6
+      guides: lenient
+
+select:
+  enabled: true
+  guidesPerVariant: 1
+  ## The published pool used 'mixed', which draws from an unseeded stdlib
+  ## `random`: two runs on identical input disagree on 36.7% of variants
+  ## (44/120), so the 2021 choices cannot be recovered by anyone.
+  ##
+  ## 'closest' is the same code path with minFractionClosest=1 -- no code
+  ## change, just the deterministic option (the shuffled list becomes
+  ## uniformly True, so the shuffle is a no-op). Measured on this promoter
+  ## design, it reproduces the published choice for 101/120 variants (84.2%),
+  ## i.e. it agrees with the 2021 pool more often than 'mixed' agrees with
+  ## itself. Every published pegRNA is present among the designed candidates;
+  ## only which one was picked was lost.
+  ##
+  ## Set 'mixed' here to follow the 2021 method exactly, accepting that the
+  ## result differs run to run and so cannot be regression-tested.
+  spacerChoice: closest
+  splitOutputByRegion: true
+  ## pegRNAs (spacer through PBS) must fall entirely inside the amplicons.
+  strictPegRegions: tests/data/PPIF_tiling/PPIF.guideRegions.bed
+
+pools:
+  enabled: false
+
+skew:
+  enabled: false

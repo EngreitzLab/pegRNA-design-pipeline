@@ -1,0 +1,3 @@
+sample	total_reads	aligned_reads	unaligned_reads	pct_aligned	n_designed	n_detected	n_undetected	pct_detected	n_low_count	reads_not_in_design	p10	p50	p90	skew	p10_detected	p90_detected	skew_detected
+rep1	317099	278850	38249	87.9400	860	860	0	100.0000	0	0	172.9000	301.5000	495.1000	2.8635	172.9000	495.1000	2.8635
+rep2	361805	314346	47459	86.8800	860	860	0	100.0000	0	0	197.9000	337.0000	566.1000	2.8605	197.9000	566.1000	2.8605
