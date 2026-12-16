@@ -142,7 +142,15 @@ select:
 ###############################################################################
 pools:
   enabled: false
-  ## Config table: subpool / pool / DesignFile / Multiply / FwdPrimer / RevPrimer
+  ## One row per subpool, tab-delimited, with these columns:
+  ##   subpool     name of the subpool (its own primer pair)
+  ##   pool        arbitrary name grouping subpools into one order
+  ##   DesignFile  path to that subpool's stage-04 output
+  ##   Multiply    print this subpool N times, to balance abundance
+  ##   FwdPrimer   amplification primers; leave blank for no handles
+  ##   RevPrimer   (resources/SubpoolPrimers.txt lists validated pairs)
+  ## The shipped file is a two-row EXAMPLE -- edit it for your own design.
+  ## It is read directly by pandas, so it cannot contain comment lines.
   config: config/CombinePoolsConfig.txt
   ## Pad the pool up to this many oligos (-1 to disable). 7500 = smallest Agilent.
   fill_to_oligo_pool_size: 7500
