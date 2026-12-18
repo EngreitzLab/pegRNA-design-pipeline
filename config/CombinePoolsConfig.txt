@@ -1,3 +1,3 @@
 subpool	pool	DesignFile	Multiply	FwdPrimer	RevPrimer
-PPIF_promoter	MyPool	results/04_SelectPegRNAs/Variants.PPIF_promoter_original_set1.tsv	1	GTCCTTGCCAATGAACGGGG	TTCAAGACGGGCGTGACTGC
-PPIF_enhancer	MyPool	results/04_SelectPegRNAs/Variants.PPIF_enhancer.tsv	1	GCCCCCGACATCGTCAAAAC	AGGCCGGCTCTGCATTGTTC
+PPIF_promoter	MyPool	results/04_SelectPegRNAs/Variants.PPIF_promoter_original_set1.tsv	1	TGCCAATGAACGGGG	GACGGGCGTGACTGC
+PPIF_enhancer	MyPool	results/04_SelectPegRNAs/Variants.PPIF_enhancer.tsv	1	CGTTAGTTCGTGGCG	TTTGACACCCCGTCC
