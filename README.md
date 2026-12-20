@@ -110,11 +110,6 @@ It compares `02_GuideDesign/designGuides.txt` with
 `04_SelectPegRNAs/Variants.full.tsv` with
 `tests/data/PPIF_tiling/expected/Variants.closest.tsv`.
 
-Spacer scores are the one thing that will not match exactly if you used
-`--test-chr10`: the expected table was scored against the whole genome, so
-scores shift by up to ~0.01. The set of 208 spacers, and everything
-downstream of it, is unaffected.
-
 ### Reference data
 
 `scripts/download_references.sh` fetches the genome from UCSC and derives
