@@ -91,9 +91,9 @@ chromosomes named in the regions BED, and the PPIF tile is on chr10.
 | `02_GuideDesign/designGuides.txt` | 208 spacers |
 | `04_SelectPegRNAs/Variants.full.tsv` | 132 pegRNAs: 120 from the RT30 pass, 12 from RT50 |
 
-The reference for stage 04 is `tests/data/PPIF_tiling/expected/Variants.closest.tsv`.
-It holds the **RT30 pass only**, so compare it against the 120 rows whose
-`source` ends in `RT30.full.tsv`, not against the whole file:
+Compare `tests/data/PPIF_tiling/expected/Variants.closest.tsv` against the
+120 rows of `04_SelectPegRNAs/Variants.full.tsv` whose `source` ends in
+`RT30.full.tsv`:
 
 ```bash
 python - <<'PY'
