@@ -84,31 +84,34 @@ snakemake --configfile config/config.PPIF-tiling.yaml --cores 8
 **You do not need the whole genome for this.** The jar reads only the
 chromosomes named in the regions BED, and the PPIF tile is on chr10.
 
-### What you should get
-
-| File | Expect |
-|---|---|
-| `02_GuideDesign/designGuides.txt` | 208 spacers |
-| `04_SelectPegRNAs/Variants.full.tsv` | 132 pegRNAs: 120 from the RT30 pass, 12 from RT50 |
-
-Compare `tests/data/PPIF_tiling/expected/Variants.closest.tsv` against the
-120 rows of `04_SelectPegRNAs/Variants.full.tsv` whose `source` ends in
-`RT30.full.tsv`:
+### Check the result
 
 ```bash
-python - <<'PY'
-import csv
-A = list(csv.DictReader(open('tests/data/PPIF_tiling/expected/Variants.closest.tsv'), delimiter='\t'))
-B = [r for r in csv.DictReader(open('results_ppif/04_SelectPegRNAs/Variants.full.tsv'), delimiter='\t')
-     if r['source'].endswith('RT30.full.tsv')]
-cols = [c for c in A[0] if c in B[0] and c != 'source']
-bad = {c: n for c in cols for n in [sum(a[c] != b[c] for a, b in zip(A, B))] if n}
-print('%d vs %d rows;' % (len(A), len(B)), 'IDENTICAL' if not bad else bad)
-PY
+python tests/check_ppif_reproduction.py results_ppif
 ```
 
-Spacer **scores** are the one thing that will not match exactly if you used
-`--test-chr10`: the committed table was scored against the whole genome, so
+```
+Stage 02 - spacer design
+  spacers                            expected 208, got 208
+  score drift                        max 1.01e-02, mean 3.76e-03
+  guides crossing the >50 filter     0
+  identical spacer set (208 spacers)
+
+Stage 04 - selected pegRNAs
+  total pegRNAs                      132 (120 from RT30.full.tsv, 12 from RT50.full.tsv)
+  RT30 rows                          expected 120, got 120
+  identical (120 pegRNAs, 47 columns)
+
+PPIF reproduction: OK
+```
+
+It compares `02_GuideDesign/designGuides.txt` with
+`tests/data/PPIF_tiling/expected/designGuides.txt`, and the RT30 rows of
+`04_SelectPegRNAs/Variants.full.tsv` with
+`tests/data/PPIF_tiling/expected/Variants.closest.tsv`.
+
+Spacer scores are the one thing that will not match exactly if you used
+`--test-chr10`: the expected table was scored against the whole genome, so
 scores shift by up to ~0.01. The set of 208 spacers, and everything
 downstream of it, is unaffected.
 
