@@ -84,6 +84,34 @@ snakemake --configfile config/config.PPIF-tiling.yaml --cores 8
 **You do not need the whole genome for this.** The jar reads only the
 chromosomes named in the regions BED, and the PPIF tile is on chr10.
 
+### What you should get
+
+| File | Expect |
+|---|---|
+| `02_GuideDesign/designGuides.txt` | 208 spacers |
+| `04_SelectPegRNAs/Variants.full.tsv` | 132 pegRNAs: 120 from the RT30 pass, 12 from RT50 |
+
+The reference for stage 04 is `tests/data/PPIF_tiling/expected/Variants.closest.tsv`.
+It holds the **RT30 pass only**, so compare it against the 120 rows whose
+`source` ends in `RT30.full.tsv`, not against the whole file:
+
+```bash
+python - <<'PY'
+import csv
+A = list(csv.DictReader(open('tests/data/PPIF_tiling/expected/Variants.closest.tsv'), delimiter='\t'))
+B = [r for r in csv.DictReader(open('results_ppif/04_SelectPegRNAs/Variants.full.tsv'), delimiter='\t')
+     if r['source'].endswith('RT30.full.tsv')]
+cols = [c for c in A[0] if c in B[0] and c != 'source']
+bad = {c: n for c in cols for n in [sum(a[c] != b[c] for a, b in zip(A, B))] if n}
+print('%d vs %d rows;' % (len(A), len(B)), 'IDENTICAL' if not bad else bad)
+PY
+```
+
+Spacer **scores** are the one thing that will not match exactly if you used
+`--test-chr10`: the committed table was scored against the whole genome, so
+scores shift by up to ~0.01. The set of 208 spacers, and everything
+downstream of it, is unaffected.
+
 ### Reference data
 
 `scripts/download_references.sh` fetches the genome from UCSC and derives
