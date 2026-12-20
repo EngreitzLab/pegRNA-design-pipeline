@@ -1,0 +1,247 @@
+###############################################################################
+## pegRNA design pipeline - configuration template
+##
+## Copy this file, edit the paths, and run:
+##   snakemake --configfile config/my_project.yaml --cores 4
+##
+## Every path may be absolute, or relative to the directory you run snakemake
+## from. Run `scripts/download_references.sh` first to fetch the reference data.
+###############################################################################
+
+## Genome build. hg19 or mm9: the MIT specificity score used by stage 02 comes
+## from a precomputed off-target bitfile, which exists only for those builds.
+genome_build: hg19
+
+## Where outputs are written.
+results_dir: results
+
+
+###############################################################################
+## Reference data (see scripts/download_references.sh)
+###############################################################################
+references:
+  ## Indexed, uncompressed genome FASTA (a .fai must sit next to it).
+  genome_fasta: reference/hg19/male.hg19.fa
+
+  ## Two-column chrom.sizes file. Also used as the sort order for bedtools.
+  genome_sizes: reference/hg19/hg19.chrom.sizes
+
+  ## Off-target bitfile consumed by CRISPRDesigner.jar (~1.4 GB). Download it
+  ## from the folder linked in the README: hg19.CRISPR.bit for hg19,
+  ## mm9.CRISPR.sorted.bit for mm9.
+  off_target_bits: reference/hg19/hg19.CRISPR.bit
+
+  ## Optional: previously designed guides, so stage 02 does not re-score
+  ## regions that have already been done. Set to {} to disable.
+  predesigned_guides: {}
+  # predesigned_guides:
+  #   Prior210615:
+  #     guides:  reference/predesigned/filteredGuides.210615Combined.bed
+  #     regions: reference/predesigned/regions.210615Combined.bed
+
+
+###############################################################################
+## Stage 02 - design and score gRNA spacers
+###############################################################################
+## BED file of regions to find spacers in (chr / start / end / name).
+regions: tests/data/PPIF_tiling/PPIF.guideRegions.bed
+
+stage02:
+  ## Memory for CRISPRDesigner.jar. Large region sets may need up to 64g.
+  java_memory: "14g"
+  ## Score guides in chunks of this many, in parallel.
+  split_guides: 50
+  ## v1 keeps guides with MIT specificity score strictly greater than this.
+  min_specificity_score: 50
+  ## Drop spacers containing a TTTT Pol III terminator.
+  exclude_polyT: true
+
+
+###############################################################################
+## Stage 03 - design pegRNAs for each edit
+###############################################################################
+## Table of desired edits: chr / start / end / name / ref / alt / region
+## (this file DOES need a header row).
+edits: tests/data/PPIF_tiling/PPIF.tile5.edits.txt
+
+pegrna:
+  ## Cloning vector; must name a row in the vector_designs table. The vector
+  ## determines the scaffold and the Gibson arms used for the ordered oligo.
+  vector: pegRNAsgOptiGibsonOrigScaffold
+  vector_designs: resources/CloningDesigns.txt
+
+  ## Primer binding site (PBS)
+  minPbsLength: 11
+  maxPbsLength: 11
+  minPbsGcContent: 30
+
+  ## Reverse transcriptase (RT) template
+  minRTPastEdit: 10
+  maxRTPastEdit: 10
+  maxRTTemplateLength: 30
+  minRTGcContent: 30
+
+  ## Max UU dinucleotides in PBS+RT (Pol III termination risk).
+  maxUUcount: 4
+
+  ## PE3 second-nick distance. maxPE3NickDistance: 0 disables PE3 nicking.
+  minPE3NickDistance: 50
+  maxPE3NickDistance: 0
+
+  ## Write a separate design file per 'region' in the edits table.
+  splitOutputByRegion: true
+  ## Take spacers from any region rather than matching region/guideSet names.
+  ignoreRegions: true
+
+  ## Optional: run stage 03 more than once and let stage 04 choose between the
+  ## results. Each entry inherits every parameter above and overrides only what
+  ## it names. Order IS priority: stage 04 prefers pegRNAs from the first design
+  ## and falls back to later ones only for variants the earlier ones could not
+  ## satisfy.
+  ##
+  ## This is how the published PPIF library was built -- strict guides with a
+  ## 30 nt RT template reach only 315 of its 363 edits, and the longer and then
+  ## lenient passes rescue the other 48. Omit the key entirely (the default) to
+  ## run stage 03 exactly once; output is then results/03_*/pegRNAs.full.tsv
+  ## instead of one file per design name.
+  ##
+  ## `guides: lenient` draws from designGuides.lenient.txt -- every candidate
+  ## spacer with no specificity cutoff and no polyT filter, scores zeroed.
+  ## Off-target behaviour of those spacers is unknown by construction, so use
+  ## it only as a last resort. See config/config.PPIF-tiling.yaml.
+  ##
+  # designs:
+  #   - name: RT30                 # inherits everything above
+  #   - name: RT50
+  #     maxRTTemplateLength: 50
+  #   - name: RT50Lenient
+  #     maxRTTemplateLength: 50
+  #     minPbsGcContent: 20
+  #     minRTGcContent: 20
+  #     maxUUcount: 6
+  #     guides: lenient            # 'strict' (default) or 'lenient'
+
+
+###############################################################################
+## Stage 04 - select final pegRNAs per variant
+###############################################################################
+select:
+  enabled: true
+  guidesPerVariant: 1
+  ## 'closest' always takes the nearest spacer (deterministic).
+  ## 'mixed' mostly takes the nearest but samples more distant ones.
+  ##   WARNING: 'mixed' uses an unseeded RNG, so its choices differ every run.
+  spacerChoice: closest
+  splitOutputByRegion: false
+  ## Optional BED; pegRNAs (spacer through PBS) must fall entirely inside.
+  strictPegRegions: null
+
+
+###############################################################################
+## Stage 05 - combine subpools into one oligo order
+###############################################################################
+pools:
+  enabled: false
+  ## One row per subpool, tab-delimited, with these columns:
+  ##   subpool     name of the subpool (its own primer pair)
+  ##   pool        arbitrary name grouping subpools into one order
+  ##   DesignFile  path to that subpool's stage-04 output
+  ##   Multiply    print this subpool N times, to balance abundance
+  ##   FwdPrimer   amplification primers; leave blank for no handles
+  ##   RevPrimer   (resources/SubpoolPrimers.txt lists validated pairs)
+  ## The shipped file is a two-row EXAMPLE -- edit it for your own design.
+  ## It is read directly by pandas, so it cannot contain comment lines.
+  config: config/CombinePoolsConfig.txt
+  ## Pad the pool up to this many oligos (-1 to disable). 7500 = smallest Agilent.
+  fill_to_oligo_pool_size: 7500
+  include_reverse_complements: false
+
+
+###############################################################################
+## Stage 06 - pool skew QC (after the pool is synthesised and sequenced)
+##
+##   skew ratio = 90th percentile count / 10th percentile count
+##   1.0 = perfectly uniform; a skew ratio of < 3 is desirable.
+##
+## Takes the demultiplexed FASTQ files plus the pegRNA design, trims and
+## aligns the reads to the designed oligos, counts them, and reports skew.
+##
+## Run just this stage, with no design inputs required:
+##     snakemake skew --configfile config/my_skew.yaml --cores 1
+###############################################################################
+skew:
+  enabled: false
+  ## true = load ONLY stage 06: no genome, no bitfile, no edits table needed.
+  only: false
+
+  ## ------------------------------------------------------------------------
+  ## Entry point A (normal): demultiplexed FASTQ files.
+  ## Reads are trimmed, aligned to the designed oligos, and counted.
+  ## ------------------------------------------------------------------------
+  ## Directory of paired FASTQs, one pair per sample. The sample name is taken
+  ## from the part of the R1 filename before Illumina's `_S<n>_`, so
+  ## `P153_S14_L001_R1_001.fastq.gz` becomes sample `P153`.
+  fastq_dir: null
+  # fastq_dir: data/fastq
+
+  ## Which files in fastq_dir are read 1, and how read 2 is found from it.
+  ## Defaults suit bcl2fastq output; change them for other naming schemes.
+  # fastq_glob: "*_R1_*.fastq.gz"
+  # r1_tag: "_R1_"
+  # r2_tag: "_R2_"
+
+  ## FASTA of the full ordered oligos. This is the alignment reference, so each
+  ## read is assigned to the pegRNA it came from. Stage 05 writes one as
+  ## results/05_CombinePools/pool.fa; a pool ordered before this
+  ## pipeline existed can point at its own.
+  mapping_fasta: null
+  # mapping_fasta: results/05_CombinePools/pool.fa
+
+  ## Read trimming (fastp). Reads must be cut back to the variable region: an
+  ## untrimmed read runs on into constant vector sequence, which lets the
+  ## aligner soft-clip its way onto the wrong oligo. Read 1 is cut to the
+  ## spacer, read 2 to at most the extension.
+  trim:
+    max_len1: 30
+    max_len2: 80
+    average_qual: 28
+
+  ## Alignment preset passed to bowtie2.
+  bowtie2_preset: "--very-sensitive-local"
+
+  ## ------------------------------------------------------------------------
+  ## Later entry points, for when the earlier steps were already run elsewhere.
+  ## ------------------------------------------------------------------------
+  ## Entry point B: alignment BAMs (converted to counts with samtools).
+  bams: []
+  # bams:
+  #   - aligned/rep1.bam
+
+  ## Entry point C: counts files you already have, '<count><TAB><name>', as made by
+  ##   samtools view x.bam | cut -f3 | sort | uniq -c | tr -s ' ' '\t' | cut -f2-3
+  counts: []
+  # counts:
+  #   - counts/rep1.count.txt
+
+  ## STRONGLY RECOMMENDED. The counts file lists only oligos with >=1 read, so
+  ## without the design table dropouts are invisible and skew is biased low.
+  ## Supplying it zero-fills undetected oligos and reports dropout counts.
+  ## Normally the stage-05 output: results/05_CombinePools/pool.design.txt
+  design: null
+  id_column: OligoID
+
+  ## STRONGLY RECOMMENDED when the pool has subpools. A pool is normally
+  ## ordered as several subpools, each with its own PCR primer pair, and each
+  ## sequencing sample amplifies ONE of them. A skew over the whole design
+  ## therefore mixes in the subpools you did not amplify and reports a
+  ## catastrophic number for a perfectly good pool.
+  ##
+  ## On the published PPIF sample P153 the whole-pool figure is skew = inf
+  ## (228/1988 "undetected"), while the two subpools actually amplified are
+  ## 2.60 and 8.94 with zero dropout. Set this to the design column naming
+  ## each oligo's subpool (the stage-05 table calls it 'subpool') to get one
+  ## row per subpool. Leave null if the pool has none.
+  subpool_column: null
+
+  ## Oligos at or below this many reads are reported as 'low'.
+  low_count_threshold: 10

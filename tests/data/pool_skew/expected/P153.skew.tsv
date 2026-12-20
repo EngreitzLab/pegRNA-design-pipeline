@@ -1,0 +1,21 @@
+sample	subpool	total_reads	aligned_reads	unaligned_reads	pct_aligned	subpool_reads	pct_of_aligned	n_designed	n_detected	n_undetected	pct_detected	n_low_count	reads_not_in_design	p10	p50	p90	skew	p10_detected	p90_detected	skew_detected
+P153	__ALL__	1085060.0000	1071144.0000	13916.0000	98.7200	1071144		1987	749	1238	37.7000	1712	0.0000	0.0000	0.0000	152.4000	inf	2.0000	7361.2000	3680.6000
+P153	/oak/stanford/groups/engreitz/Projects/CRISPRDesign/210111_PEPool_IL2RA_PPIF/03_DesignPrimeEditor/Hek3PositiveControl-sgOpti/Hek3.full.tsv-					0	0.0000	1	0	1	0.0000	1		0.0000	0.0000	0.0000	inf			
+P153	Hek3-optiScaffold-pegRNAsgOptiGibson					132	0.0100	114	44	70	38.6000	113		0.0000	0.0000	4.0000	inf	2.0000	4.7000	2.3500
+P153	Hek3-pegRNAsgOptiGibsonOrigScaffold					35	0.0000	114	18	96	15.7900	114		0.0000	0.0000	2.0000	inf	1.0000	2.0000	2.0000
+P153	IL2RA_enhancer-optiScaffold-pegRNAsgOptiGibson					107	0.0100	126	42	84	33.3300	126		0.0000	0.0000	2.0000	inf	2.0000	4.0000	2.0000
+P153	IL2RA_enhancer-pegRNAsgOptiGibsonOrigScaffold					51	0.0000	126	24	102	19.0500	126		0.0000	0.0000	2.0000	inf	2.0000	2.7000	1.3500
+P153	IL2RA_neg_ctrl-optiScaffold-pegRNAsgOptiGibson					67	0.0100	99	29	70	29.2900	99		0.0000	0.0000	2.0000	inf	1.0000	4.0000	4.0000
+P153	IL2RA_neg_ctrl-pegRNAsgOptiGibsonOrigScaffold					25	0.0000	99	11	88	11.1100	99		0.0000	0.0000	1.2000	inf	2.0000	4.0000	2.0000
+P153	IL2RA_promoter-optiScaffold-pegRNAsgOptiGibson					78	0.0100	111	36	75	32.4300	111		0.0000	0.0000	2.0000	inf	2.0000	3.0000	1.5000
+P153	IL2RA_promoter-pegRNAsgOptiGibsonOrigScaffold					44	0.0000	111	21	90	18.9200	111		0.0000	0.0000	2.0000	inf	2.0000	2.0000	1.0000
+P153	PPIF_enhancer-optiScaffold-pegRNAsgOptiGibson					724	0.0700	105	97	8	92.3800	87		2.0000	6.0000	13.2000	6.6000	2.0000	14.0000	7.0000
+P153	PPIF_enhancer-pegRNAsgOptiGibsonOrigScaffold					53	0.0000	105	26	79	24.7600	105		0.0000	0.0000	2.0000	inf	1.0000	3.5000	3.5000
+P153	PPIF_neg_ctrl-optiScaffold-pegRNAsgOptiGibson					102	0.0100	126	36	90	28.5700	126		0.0000	0.0000	2.0000	inf	2.0000	4.5000	2.2500
+P153	PPIF_neg_ctrl-pegRNAsgOptiGibsonOrigScaffold					39	0.0000	126	20	106	15.8700	126		0.0000	0.0000	2.0000	inf	1.0000	2.1000	2.1000
+P153	PPIF_promoter-optiScaffold-pegRNAsgOptiGibson					1049484	97.9800	132	132	0	100.0000	0		4438.8000	7965.0000	11529.1000	2.5973	4438.8000	11529.1000	2.5973
+P153	PPIF_promoter-pegRNAsgOptiGibsonOrigScaffold					20017	1.8700	132	132	0	100.0000	8		28.4000	154.0000	254.0000	8.9437	28.4000	254.0000	8.9437
+P153	rs1250566_PPIF_enhancer-optiScaffold-pegRNAsgOptiGibson					52	0.0000	90	22	68	24.4400	90		0.0000	0.0000	2.0000	inf	2.0000	4.0000	2.0000
+P153	rs1250566_PPIF_enhancer-pegRNAsgOptiGibsonOrigScaffold					47	0.0000	90	19	71	21.1100	90		0.0000	0.0000	2.0000	inf	2.0000	4.0000	2.0000
+P153	rs61839660_IL2RA_enhancer-optiScaffold-pegRNAsgOptiGibson					56	0.0100	90	26	64	28.8900	90		0.0000	0.0000	2.0000	inf	1.0000	4.0000	4.0000
+P153	rs61839660_IL2RA_enhancer-pegRNAsgOptiGibsonOrigScaffold					31	0.0000	90	14	76	15.5600	90		0.0000	0.0000	2.0000	inf	2.0000	3.4000	1.7000

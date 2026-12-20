@@ -1,0 +1,101 @@
+###############################################################################
+## pegRNA design pipeline
+##
+## Stage 02  design + score gRNA spacers      -> designGuides.txt
+## Stage 03  design pegRNAs for each edit     -> <run>.full.tsv  (+ per region)
+## Stage 04  select final pegRNAs per variant -> Variants.full.tsv
+## Stage 05  combine subpools into one order  -> <pool>.oligos.txt
+##
+## Stage 01 (choosing regions and enumerating desired edits) is deliberately
+## outside this workflow: it is project-specific. The pipeline takes the two
+## files it produces, `regions` and `edits`, as its inputs. See
+## docs/stage01_choose_regions.md for the helper used by the PPIF test case.
+###############################################################################
+
+import os
+
+configfile: "config/config.yaml"
+
+include: "rules/common.smk"
+
+validate_config(config)
+
+RESULTS = config.get("results_dir", "results")
+SKEW_ONLY = config.get("skew", {}).get("only", False)
+
+## Stage 06 (pool skew QC) is post-sequencing and independent of design. With
+## `skew: {only: true}` the design stages are not loaded at all, so skew QC
+## needs no genome FASTA, no off-target bitfile and no edits table.
+if not SKEW_ONLY:
+    include: "rules/stage02_guides_v1.smk"
+    include: "rules/stage03_pegrnas.smk"
+    include: "rules/stage04_select.smk"
+    include: "rules/stage05_pools.smk"
+
+include: "rules/stage06_pool_skew.smk"
+
+
+def final_output(wildcards):
+    want = []
+    if not SKEW_ONLY:
+        want.append(os.path.join(RESULTS, "02_GuideDesign", "designGuides.txt"))
+        ## One stage-03 output per design (just one unless pegrna:designs: is set).
+        want += [
+            os.path.join(RESULTS, "03_DesignPrimeEditor", "{}.{}".format(name, ext))
+            for name in PEG_NAMES
+            for ext in ("full.tsv", "core.tsv")
+        ]
+        if config.get("select", {}).get("enabled", True):
+            want += [
+                os.path.join(RESULTS, "04_SelectPegRNAs", "Variants.full.tsv"),
+                os.path.join(RESULTS, "04_SelectPegRNAs", "Variants.core.tsv"),
+            ]
+        if config.get("pools", {}).get("enabled", False):
+            want.append(
+                os.path.join(RESULTS, "05_CombinePools", "pool.SequencesToOrder.txt"))
+    if SKEW_ONLY or config.get("skew", {}).get("enabled", False):
+        want.append(os.path.join(RESULTS, "06_PoolSkew", "pool.skew.tsv"))
+    return want
+
+
+rule all:
+    input:
+        final_output
+
+
+###############################################################################
+## Convenience targets, so a stage can be run on its own:
+##     snakemake --configfile config/my_project.yaml --cores 8 guides
+## Each one pulls in the stages it depends on. Running with no target at all
+## (the default `all`) runs everything the config enables.
+###############################################################################
+
+## Only the skew rules exist under `skew: {only: true}`, so the design-stage
+## targets below are defined only when those stages were included.
+if not SKEW_ONLY:
+
+    rule guides:
+        input:
+            os.path.join(RESULTS, "02_GuideDesign", "designGuides.txt"),
+
+    rule pegrnas:
+        input:
+            [
+                os.path.join(RESULTS, "03_DesignPrimeEditor", "{}.{}".format(name, ext))
+                for name in PEG_NAMES
+                for ext in ("full.tsv", "core.tsv")
+            ],
+
+    rule select:
+        input:
+            os.path.join(RESULTS, "04_SelectPegRNAs", "Variants.full.tsv"),
+            os.path.join(RESULTS, "04_SelectPegRNAs", "Variants.core.tsv"),
+
+    rule pools:
+        input:
+            os.path.join(RESULTS, "05_CombinePools", "pool.SequencesToOrder.txt"),
+
+
+rule skew:
+    input:
+        os.path.join(RESULTS, "06_PoolSkew", "pool.skew.tsv"),
